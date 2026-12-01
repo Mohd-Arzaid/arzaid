@@ -23,14 +23,14 @@ export default function Home() {
             Recent Blogs
           </h3>
           <BlogPost
+            title="Axios vs Fetch"
+            summary="Native fetch vs the axios library — syntax, response.data, errors, and five reasons teams still reach for axios."
+            slug="axios-vs-fetch"
+          />
+          <BlogPost
             title="this, call, apply, bind — once and for all"
             summary="Short wrong vs right examples so this finally sticks — plus when to use call, apply, and bind."
             slug="this-call-apply-bind"
-          />
-          <BlogPost
-            title="React Hooks traps that show up in real interviews"
-            summary="Stale closures, effect dependencies, derived state, and other hooks mistakes — with clear wrong vs right examples."
-            slug="react-hooks-traps"
           />
           <Link
             href="/blog"

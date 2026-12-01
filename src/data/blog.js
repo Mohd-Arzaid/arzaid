@@ -1,5 +1,12 @@
 const posts = [
   {
+    title: "Axios vs Fetch",
+    summary:
+      "Native fetch vs the axios library — syntax, response.data, errors, and five reasons teams still reach for axios.",
+    slug: "axios-vs-fetch",
+    publishedAt: "2026-12-01",
+  },
+  {
     title: "this, call, apply, bind — once and for all",
     summary:
       "Short wrong vs right examples so this finally sticks — plus when to use call, apply, and bind.",

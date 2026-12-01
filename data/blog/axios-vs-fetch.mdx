@@ -1,0 +1,341 @@
+---
+title: "Axios vs Fetch"
+publishedAt: "2026-12-01"
+summary: "Native fetch vs the axios library — syntax, response.data, errors, and five reasons teams still reach for axios."
+---
+
+If you're building apps that talk to a backend (and almost every interview will poke at this), you've definitely seen two names floating around: `fetch` and `Axios`. People argue about which one is "better" all day — but the concepts are simple. The questions around them are what trip you up.
+
+In simple terms, **Fetch** ships with the browser and modern Node. **Axios** is a package you install because someone got tired of writing the same HTTP boilerplate again and again.
+
+I've put together the differences that actually matter — with the same todos API example throughout — so you can answer this confidently in an interview and pick the right tool on a real project.
+
+## Table of Contents
+
+1. [What are we even comparing?](/blog/axios-vs-fetch#what-are-we-even-comparing)
+2. [Fetch is native](/blog/axios-vs-fetch#fetch-is-native)
+3. [Axios is a library](/blog/axios-vs-fetch#axios-is-a-library)
+4. [Same request, two ways](/blog/axios-vs-fetch#same-request-two-ways)
+5. [Extra things Axios gives you](/blog/axios-vs-fetch#extra-things-axios-gives-you)
+6. [Difference Between fetch() and Axios](/blog/axios-vs-fetch#difference-between-fetch-and-axios)
+7. [When to use what](/blog/axios-vs-fetch#when-to-use-what)
+8. [Interview checklist](/blog/axios-vs-fetch#interview-checklist)
+
+<div id="what-are-we-even-comparing">
+  <StepLargeCustom number="1" title="What are we even comparing?" />
+</div>
+
+Both Fetch and Axios do the same job: hit a backend server and get a response back.
+
+For example, there is a free public API that returns a list of todos whenever we hit this endpoint:
+
+```text
+https://jsonplaceholder.typicode.com/todos
+```
+
+Same URL. Same HTTP. Two popular ways to call it. You can paste this in your browser console and try it yourself.
+
+If `async` / `await` still feels fuzzy, refresh [Ace the JavaScript Interview](/blog/ace-the-javascript-interview) — especially Promises and Async / Await — then come back here.
+
+<Divider />
+
+<div id="fetch-is-native">
+  <StepLargeCustom number="2" title="Fetch is native" />
+</div>
+
+Until now, a lot of beginners only see one way to hit an API — and that way is `fetch`. Both the browser and modern Node.js provide it out of the box.
+
+What do I mean when I say **native**?
+
+I mean if you click Inspect, go to the Console, and type `fetch` — it shows you that `fetch` exists as a function. You can actually call it by passing a URL and get a response back.
+
+Similarly, if you go to your terminal, type `node`, and then type `fetch`:
+
+```text
+node
+> fetch
+[AsyncFunction: fetch]
+```
+
+It says fetch is an asynchronous function that you can call. No `npm install`. The runtime already knows what it is.
+
+<StepCheck title="Native means the environment already provides it" />
+<StepCheck title="Browser console and Node both expose fetch today" />
+<StepCheck title="You do not install fetch to use it" />
+
+<HighlightBox>
+  <strong>Note:</strong>
+</HighlightBox>
+The interviewer might ask — "Is fetch available in Node?" Modern Node ships it. Older setups needed a polyfill. Good to know both sides.
+
+<Divider />
+
+<div id="axios-is-a-library">
+  <StepLargeCustom number="3" title="Axios is a library" />
+</div>
+
+The same is **not** true for Axios.
+
+Type `axios` in a fresh browser console or a bare Node REPL — it is not there. Axios is an external library that really smart people have written to make it easy to send HTTP requests.
+
+Why? Because the syntax of fetch is a little weird for everyday API work, and Axios gives you a few extras that are sort of good to have in a real project. That is a big reason why a popular way to send backend requests ended up being Axios and not only fetch.
+
+```bash
+npm install axios
+```
+
+```js
+import axios from "axios";
+```
+
+Now you have a nicer client sitting on top of HTTP — not a different protocol, just better defaults.
+
+<HighlightBox>
+  <strong>Note:</strong>
+</HighlightBox>
+Fetch is built into the runtime. Axios is a dependency you choose when you want convenience.
+
+<Divider />
+
+<div id="same-request-two-ways">
+  <StepLargeCustom number="4" title="Same request, two ways" />
+</div>
+
+Lets hit the same todos URL with both and see where the final data lives.
+
+But here is a catch with fetch — the thing you get back is a `Response` object, not your todos yet.
+
+<HighlightBox>
+  <strong>Example:</strong>
+</HighlightBox>
+Calling fetch without parsing the body — you only get the Response wrapper.
+
+```js
+const res = await fetch("https://jsonplaceholder.typicode.com/todos");
+console.log(res); // Response object — not your todos yet
+```
+
+You still need to check if the request actually worked, then parse JSON yourself.
+
+<HighlightBox>
+  <strong>with fetch()</strong>
+</HighlightBox>
+
+```js
+const res = await fetch("https://jsonplaceholder.typicode.com/todos");
+
+if (!res.ok) throw new Error("Code Failed, Boo!");
+
+const todos = await res.json();
+console.log(todos); // [{ userId: 1, id: 1, title: "delectus aut autem", completed: false }, ...]
+```
+
+Axios is much smarter here. It automatically understands that the data coming back is JSON. Whenever you use Axios, you get access to the final thing in `response.data`.
+
+<HighlightBox>
+  <strong>with axios()</strong>
+</HighlightBox>
+
+```js
+import axios from "axios";
+
+const res = await axios.get("https://jsonplaceholder.typicode.com/todos");
+console.log(res.data); // [{ userId: 1, id: 1, title: "delectus aut autem", completed: false }, ...]
+```
+
+The difference in both of them is the syntax — and how clean Axios feels compared to fetch for the same job.
+
+<StepCheck title="Fetch → Response, then .json(), and check res.ok yourself" />
+<StepCheck title="Axios → final payload sits on response.data" />
+
+<Divider />
+
+<div id="extra-things-axios-gives-you">
+  <StepLargeCustom number="5" title="Extra things Axios gives you" />
+</div>
+
+Other than the cleaner syntax, Axios gives you a few other things that are sort of good to have in your project. Lets go through five of them.
+
+### 1. Auto JSON → `response.data`
+
+Axios reads common response types for you. For JSON APIs, you land on `response.data` instead of chaining `.json()`.
+
+<HighlightBox>
+  <strong>Example:</strong>
+</HighlightBox>
+
+```js
+const { data } = await axios.get("https://jsonplaceholder.typicode.com/todos");
+console.log(data); // todos array is already ready
+```
+
+### 2. Throws on non-2xx
+
+Classic fetch trap: a 404 still resolves. Your `await fetch(...)` "succeeds," and you only notice when `res.ok` is false — if you remember to check.
+
+<HighlightBox>
+  <strong>with fetch()</strong>
+</HighlightBox>
+
+```js
+const res = await fetch("https://jsonplaceholder.typicode.com/todos/9999");
+console.log(res.ok); // false — no throw yet
+```
+
+<HighlightBox>
+  <strong>with axios()</strong>
+</HighlightBox>
+
+```js
+try {
+  await axios.get("https://jsonplaceholder.typicode.com/todos/9999");
+} catch (error) {
+  console.log(error.response?.status); // 404
+}
+```
+
+Axios treats HTTP error statuses as failures by default. If the interviewer asks "does fetch throw on 404?" — the answer is no. Axios does.
+
+### 3. Request / response interceptors
+
+Need an auth header on every call? Axios lets you hook into the pipeline once.
+
+<HighlightBox>
+  <strong>Example:</strong>
+</HighlightBox>
+
+```js
+axios.interceptors.request.use((config) => {
+  config.headers.Authorization = `Bearer ${localStorage.getItem("token")}`;
+  return config;
+});
+
+axios.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    if (error.response?.status === 401) {
+      // redirect to login, clear token, etc.
+    }
+    return Promise.reject(error);
+  }
+);
+```
+
+With fetch you usually write your own wrapper function. Interceptors are that wrapper, built in.
+
+### 4. Timeout
+
+Axios has timeout as a simple config option. Dead simple.
+
+<HighlightBox>
+  <strong>Example:</strong>
+</HighlightBox>
+
+```js
+await axios.get("https://jsonplaceholder.typicode.com/todos", {
+  timeout: 5000, // fail after 5s
+});
+```
+
+### 5. Shared instance defaults
+
+Apps rarely call one URL once. They call the same API base again and again with the same headers.
+
+<HighlightBox>
+  <strong>Example:</strong>
+</HighlightBox>
+
+```js
+const api = axios.create({
+  baseURL: "https://jsonplaceholder.typicode.com",
+  headers: { "Content-Type": "application/json" },
+  timeout: 5000,
+});
+
+const { data } = await api.get("/todos");
+const created = await api.post("/todos", { title: "Write tests" });
+```
+
+One client. Shared defaults. Cleaner call sites across the app.
+
+Long story short:
+
+- JSON lands on `response.data`
+- Non-2xx rejects — check `error.response`
+- Interceptors for auth / logging on every request
+- `timeout` is a one-liner
+- `axios.create` for `baseURL` + default headers
+
+<Divider />
+
+<div id="difference-between-fetch-and-axios">
+  <StepLargeCustom number="6" title="Difference Between fetch() and Axios" />
+</div>
+
+<StepCheck title="fetch is native — Axios is a library you install" />
+<StepCheck title="fetch gives you a Response — you call .json() yourself" />
+<StepCheck title="Axios puts the final JSON on response.data automatically" />
+<StepCheck title="fetch does not throw on 404/500 — you check res.ok" />
+<StepCheck title="Axios throws on non-2xx by default" />
+<StepCheck title="Axios has interceptors, timeout, and axios.create built in" />
+<StepCheck title="fetch wins when you want zero dependencies and a simple GET" />
+
+<Divider />
+
+<div id="when-to-use-what">
+  <StepLargeCustom number="7" title="When to use what" />
+</div>
+
+Axios is popular. That does not mean fetch is wrong.
+
+Use fetch when you want zero HTTP-client dependencies, the call is simple, and you are fine writing a thin wrapper for auth and errors yourself.
+
+Use Axios when the app grows — shared base URL, interceptors, consistent error handling, and less boilerplate on every request.
+
+Axios is not "better HTTP." It is better defaults and ergonomics on top of the same HTTP.
+
+Long story short:
+
+- Learning / tiny script / zero deps → fetch is fine
+- Real app with auth headers everywhere → Axios (or your own fetch wrapper)
+- Interview answer → explain native vs library, then talk about `.ok` vs throw and `response.data`
+
+```js
+// fetch
+let apiCall = async () => {
+  const response = await fetch("https://jsonplaceholder.typicode.com/todos");
+  if (!response.ok) throw new Error("Code Failed, Boo!");
+  return response.json();
+};
+
+// axios
+let apiCallAxios = async () => {
+  const { data } = await axios.get("https://jsonplaceholder.typicode.com/todos");
+  return data;
+};
+```
+
+<Divider />
+
+<div id="interview-checklist">
+  <StepLargeCustom number="8" title="Interview checklist" />
+</div>
+
+The interviewer might ask around these points. Make sure you can explain each one:
+
+<StepCheck title="Can I explain native vs library without saying Axios is magic?" />
+<StepCheck title="Where is the JSON after fetch? After Axios?" />
+<StepCheck title="Does fetch throw on 404? Does Axios?" />
+<StepCheck title="What are interceptors for in one sentence?" />
+<StepCheck title="When would I still choose fetch?" />
+<StepCheck title="What does axios.create buy me?" />
+
+## Closing
+
+That's it for this one. Fetch is built in; Axios is convenience on the same HTTP — different defaults around JSON, errors, and shared config.
+
+If you liked it, share it on Twitter or any other social media platform.
+
+Don't forget to look at the [Resources](/resources) page where I regularly update cool stuff for developers.
+
+✌️ Thanks!
